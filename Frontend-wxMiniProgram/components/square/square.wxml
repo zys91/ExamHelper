@@ -1,0 +1,111 @@
+<view class="square">
+  <view class="search-container">
+    <view class="search-box">
+      <input class="search-input" placeholder="请输入题库名/题库编号" bindinput="onSearchInput" value="{{searchKeyword}}" placeholder-class="placeholder-text" />
+      <button class="search-btn" hover-class="search-btn-hover" hover-stay-time="100" hover-start-time="20" bindtap="onSearch">搜索</button>
+    </view>
+  </view>
+  <view class="square-content">
+    <!-- 左侧分类树 -->
+    <scroll-view class="category-panel" scroll-y enable-flex enhanced show-scrollbar="{{false}}">
+      <view class="primary-category">
+        <text class="{{selectedPrimary === 'recent' ? 'active' : ''}}" bindtap="selectRecent">最近使用</text>
+      </view>
+      <block wx:for="{{categoryTree}}" wx:key="primary">
+        <view class="primary-category">
+          <text class="{{selectedPrimary === item.name ? 'active' : ''}}" bindtap="selectPrimary" data-name="{{item.name}}">{{item.name}}</text>
+        </view>
+        <block wx:if="{{selectedPrimary === item.name}}">
+          <block wx:for="{{item.children}}" wx:key="secondary" wx:for-item="child">
+            <view class="secondary-category">
+              <text class="{{selectedSecondary === child.name ? 'active' : ''}}" bindtap="selectSecondary" data-name="{{child.name}}">{{child.name}}</text>
+            </view>
+          </block>
+        </block>
+      </block>
+    </scroll-view>
+
+    <!-- 右侧题库列表 -->
+    <scroll-view class="bank-list" scroll-y enable-flex enhanced show-scrollbar="{{false}}">
+      <block wx:for="{{banks}}" wx:key="id">
+        <view class="bank-item {{item.id == selectedBankId ? 'selected' : ''}}" hover-class="bank-item-hover" hover-stay-time="100" hover-start-time="20" bindtap="showDetail" data-id="{{item.id}}">
+          <view class="bank-body">[{{item.id}}] {{item.qb_name}}</view>
+          <view class="selected-checkmark" wx:if="{{item.id == selectedBankId}}">✔</view>
+          <view class="bank-header">
+            <text class="share-mode-label share-mode-{{item.share_mode}}">{{item.share_mode_label}}</text>
+            <text class="count-label">{{item.qb_question_sum}}题</text>
+            <text class="user-label">{{item.wx_openId_label}}</text>
+            <text class="time-label">{{item.upload_time_label}}</text>
+            <text class="version-label">v{{item.version}}</text>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+
+    <!-- 题库详情弹窗 -->
+    <view class="modal" wx:if="{{showModal}}">
+      <view class="modal-content">
+        <!-- 标题和关闭按钮 -->
+        <view class="modal-header">
+          <view class="modal-title">题库详情</view>
+          <view class="close-btn" bindtap="closeModal">✕</view>
+        </view>
+        <scroll-view class="modal-scroll" scroll-y enable-flex enhanced show-scrollbar="{{false}}">
+          <!-- 密码输入区域 -->
+          <view class="section" wx:if="{{showPasswordInput}}">
+            <view class="section-title">获取访问权限</view>
+            <input class="form-input" type="password" placeholder="请输入访问密码" bindinput="handlePasswordInput" value="{{password}}" placeholder-class="placeholder-text" />
+            <button class="primary-btn" hover-class="primary-btn-hover" hover-stay-time="100" hover-start-time="20" bindtap="unlockBank">提交</button>
+          </view>
+
+          <!-- 题库信息展示 -->
+          <view class="section" wx:if="{{!showPasswordInput}}">
+            <view class="info-item">
+              <text class="info-label">题库名称：</text>
+              <text class="info-value">{{selectedBank.qb_name}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">创建者：</text>
+              <text class="info-value">{{selectedBank.wx_openId_label}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">总题数：</text>
+              <text class="info-value">{{selectedBank.qb_question_sum}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">单选题：</text>
+              <text class="info-value">{{selectedBank.qb_scq_sum || 0}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">多选题：</text>
+              <text class="info-value">{{selectedBank.qb_mcq_sum || 0}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">判断题：</text>
+              <text class="info-value">{{selectedBank.qb_tof_sum || 0}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">分享模式：</text>
+              <text class="info-value">{{selectedBank.share_mode_label}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">上传时间：</text>
+              <text class="info-value">{{selectedBank.upload_time_label}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">版本号：</text>
+              <text class="info-value">{{selectedBank.version}}</text>
+            </view>
+          </view>
+
+          <!-- 操作按钮 -->
+          <view class="action-buttons" wx:if="{{!showPasswordInput}}">
+            <button class="primary-btn {{selectedBank.id == selectedBankId ? 'disabled-btn' : ''}}" hover-class="{{selectedBank.id == selectedBankId ? '' : 'primary-btn-hover'}}" hover-stay-time="100" hover-start-time="20" bindtap="{{selectedBank.id == selectedBankId ? '' : 'chooseBank'}}" disabled="{{selectedBank.id == selectedBankId}}">
+              <text>{{selectedBank.id == selectedBankId ? '已选择' : '选择题库'}}</text>
+            </button>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+</view>

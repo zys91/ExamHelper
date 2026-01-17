@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- 背景卡片 -->
+  <rect x="20" y="20" width="160" height="160" rx="10" fill="#f5f5f5" stroke="#ccc" stroke-width="1"/>
+  
+  <!-- 文档图标（表示题库） -->
+  <rect x="60" y="50" width="80" height="100" rx="2" fill="white" stroke="#666" stroke-width="2"/>
+  <rect x="70" y="60" width="60" height="15" rx="1" fill="#e0e0e0"/>
+  <rect x="70" y="85" width="60" height="15" rx="1" fill="#e0e0e0"/>
+  <rect x="70" y="110" width="60" height="15" rx="1" fill="#e0e0e0"/>
+  
+  <!-- 表示"空"的斜线 -->
+  <line x1="60" y1="50" x2="140" y2="150" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/>
+</svg>

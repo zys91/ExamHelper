@@ -1,0 +1,25 @@
+<view class="container">
+  <!-- Tab 选项 -->
+  <view class="tabs">
+    <view class="tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">题库广场</view>
+    <view class="tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">我的题库</view>
+  </view>
+
+  <!-- Swiper 内容区域 -->
+  <swiper current="{{currentTab}}" bindchange="swiperChange">
+    <swiper-item>
+      <view class="content">
+        <view wx:if="{{currentTab === 0}}">
+          <component-square searchId="{{searchId}}"></component-square>
+        </view>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="content">
+        <view wx:if="{{currentTab === 1}}">
+          <component-upload />
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+</view>

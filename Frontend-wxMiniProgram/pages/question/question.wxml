@@ -1,0 +1,288 @@
+<!-- question.wxml -->
+<view class="container" wx:if="{{mode !== 'review'}}">
+  <!-- 合并进度条和统计信息 -->
+  <view class="top-bar">
+    <view class="custom-progress-container">
+      <progress percent="{{progress}}" show-info="{{false}}" activeColor="#1e90ff" backgroundColor="#f0f0f0" stroke-width="12rpx" border-radius="8rpx" duration="300" />
+      <view class="progress-info">
+        <text class="progress-percent">{{progress}}%</text>
+      </view>
+    </view>
+    <view wx:if="{{mode !== 'simulate'}}" class="stats">
+      <text class="stat-item">答对数: {{stats.answeredCount - stats.wrongCount}}</text>
+      <text class="stat-item">答错数: {{stats.wrongCount}}</text>
+      <text class="stat-item highlight">正确率: {{stats.correctRate}}%</text>
+    </view>
+  </view>
+
+  <!-- 紧凑的导航控制栏 -->
+  <view class="nav-controls">
+    <view class="nav-button" hover-class="nav-button-hover" bindtap="navigateToQuestion" data-id="last">
+      <image src="/assets/icons/left-arrow.svg" mode="widthFix" class="nav-icon"></image>
+    </view>
+
+    <view class="progress-indicator" bindtap="showQuestionList">
+      <text>{{currentIndex + 1}}/{{questionIds.length}}</text>
+      <progress percent="{{(currentIndex + 1)/questionIds.length*100}}" backgroundColor="#f0f0f0" activeColor="#a0c4ff" stroke-width="8rpx" border-radius="8rpx" duration="300" />
+    </view>
+
+    <view class="nav-button" hover-class="nav-button-hover" bindtap="navigateToQuestion" data-id="next">
+      <image src="/assets/icons/right-arrow.svg" mode="widthFix" class="nav-icon"></image>
+    </view>
+
+    <button class="action-button" wx:if="{{mode !== 'simulate'}}" bindtap="showSettingsModal">答题设置</button>
+    <button class="action-button submit" wx:if="{{mode === 'simulate'}}" bindtap="showResults">交卷</button>
+  </view>
+</view>
+
+<!-- 添加答题设置弹窗 -->
+<view class="modal" wx:if="{{showSettingsModal}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="hideSettingsModal"></view>
+  <view class="modal-container settings-modal" animation="{{settingsAnimationData}}">
+    <view class="modal-header">
+      <text class="modal-title">答题设置</text>
+      <view class="close-button" bindtap="hideSettingsModal">✕</view>
+    </view>
+    <scroll-view class="modal-scroll" scroll-y>
+      <view class="settings-options">
+        <!-- Font-size Control -->
+        <view class="settings-option">
+          <view>
+            <text class="option-title">字体大小</text>
+            <text class="option-desc">调整题目和选项的显示字号</text>
+          </view>
+          <view class="font-size-controls">
+            <button hover-class="nav-button-hover" hover-stay-time="100" hover-start-time="20" bindtap="adjustFontSize" data-delta="-1" disabled="{{fontSize <= minFontSize}}">A-</button>
+            <text class="font-size-value">{{fontSize}}px</text>
+            <button hover-class="nav-button-hover" hover-stay-time="100" hover-start-time="20" bindtap="adjustFontSize" data-delta="1" disabled="{{fontSize >= maxFontSize}}">A+</button>
+          </view>
+        </view>
+
+        <!-- Auto Submit -->
+        <view class="settings-option {{roteLearningMode ? 'disabled' : ''}}">
+          <view>
+            <text class="option-title">自动提交</text>
+            <text class="option-desc">单选/判断选择后自动提交答案</text>
+          </view>
+          <view class="custom-switch-container" bindtap="{{!roteLearningMode ? 'toggleAutoSubmit' : ''}}">
+            <view class="custom-switch-track {{autoSubmit ? 'checked' : ''}} {{roteLearningMode ? 'disabled' : ''}}">
+              <view class="custom-switch-thumb"></view>
+            </view>
+            <switch checked="{{autoSubmit}}" style="display: none;" />
+          </view>
+        </view>
+
+        <!-- Auto Next -->
+        <view class="settings-option {{roteLearningMode ? 'disabled' : ''}}">
+          <view>
+            <text class="option-title">自动切题</text>
+            <text class="option-desc">回答正确后自动跳转下一题</text>
+          </view>
+          <view class="custom-switch-container" bindtap="{{!roteLearningMode ? 'toggleAutoNext' : ''}}">
+            <view class="custom-switch-track {{autoNext ? 'checked' : ''}} {{roteLearningMode ? 'disabled' : ''}}">
+              <view class="custom-switch-thumb"></view>
+            </view>
+            <switch checked="{{autoNext}}" style="display: none;" />
+          </view>
+        </view>
+
+        <!-- Option Shuffle -->
+        <view class="settings-option {{roteLearningMode ? 'disabled' : ''}}">
+          <view>
+            <text class="option-title">选项打乱</text>
+            <text class="option-desc">随机打乱选项顺序</text>
+          </view>
+          <view class="custom-switch-container" bindtap="{{!roteLearningMode ? 'toggleOptionShuffle' : ''}}">
+            <view class="custom-switch-track {{optionShuffle ? 'checked' : ''}} {{roteLearningMode ? 'disabled' : ''}}">
+              <view class="custom-switch-thumb"></view>
+            </view>
+            <switch checked="{{optionShuffle}}" style="display: none;" />
+          </view>
+        </view>
+
+        <!-- Rote Learning Mode -->
+        <view class="settings-option">
+          <view>
+            <text class="option-title">背题模式</text>
+            <text class="option-desc">直接显示所有题目的正确答案</text>
+          </view>
+          <view class="custom-switch-container" bindtap="toggleRoteLearningMode">
+            <view class="custom-switch-track {{roteLearningMode ? 'checked' : ''}}">
+              <view class="custom-switch-thumb"></view>
+            </view>
+            <switch checked="{{roteLearningMode}}" style="display: none;" />
+          </view>
+        </view>
+
+        <!-- Clear Wrong/Favorites -->
+        <view wx:if="{{mode === 'wrong' || mode === 'favorite'}}" class="settings-option">
+          <view>
+            <text class="option-title">{{mode === 'wrong' ? '清空错题本' : '清空收藏夹'}}</text>
+            <text class="option-desc">{{mode === 'wrong' ? '移除所有错题记录' : '移除所有收藏题目'}}</text>
+          </view>
+          <button hover-class="nav-button-hover" hover-stay-time="100" hover-start-time="20" bindtap="emptyList" data-type="danger">清空</button>
+        </view>
+
+        <!-- Reset Progress -->
+        <view class="settings-option">
+          <view>
+            <text class="option-title">重置答题进度</text>
+            <text class="option-desc">清除历史答题记录，重新开始答题</text>
+          </view>
+          <button hover-class="nav-button-hover" hover-stay-time="100" hover-start-time="20" bindtap="resetProgress">重置</button>
+        </view>
+
+        <!-- Reset Stats -->
+        <view class="settings-option">
+          <view>
+            <text class="option-title">重置统计数据</text>
+            <text class="option-desc">清空答题数、正确率等统计数据</text>
+          </view>
+          <button hover-class="nav-button-hover" hover-stay-time="100" hover-start-time="20" bindtap="resetStats">重置</button>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 添加题目列表弹窗 -->
+<view class="modal" wx:if="{{showQuestionListModal}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="hideQuestionList"></view>
+  <view class="modal-container" animation="{{qListAnimationData}}">
+    <view class="modal-header">
+      <view class="header-content">
+        <text class="modal-title">题目列表</text>
+        <!-- 紧凑型题型导航 -->
+        <scroll-view scroll-x class="type-nav-scroll">
+          <view class="type-nav-container">
+            <block wx:for="{{typeNavigation}}" wx:key="type" wx:for-item="item" wx:for-index="type">
+              <view class="type-nav-btn" bindtap="jumpToType" data-type="{{type}}">
+                <text class="type-name">{{type}}</text>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+      </view>
+      <view class="close-button" bindtap="hideQuestionList">✕</view>
+    </view>
+
+    <scroll-view class="modal-scroll" scroll-y scroll-with-animation scroll-into-view="{{'item-' + scrollToIndex}}" bindscrolltolower="loadLowerQuestions" lower-threshold="100" enhanced show-scrollbar="{{false}}">
+      <view class="question-list">
+        <view wx:if="{{isListLoading}}" class="loading-more">
+          <text>加载中...</text>
+        </view>
+        <block wx:for="{{questionListIds}}" wx:key="index" wx:for-item="listIndex">
+          <!-- 显示题型标注 -->
+          <view wx:if="{{typeStartMap[listIndex]}}" class="question-type-item">
+            <text class="question-type-label" data-type="{{typeStartMap[listIndex]}}">{{typeStartMap[listIndex]}} {{typeNavigation[typeStartMap[listIndex]].answered}}/{{typeNavigation[typeStartMap[listIndex]].count}}</text>
+          </view>
+          <view id="item-{{listIndex}}" class="question-item {{currentIndex === listIndex ? 'current' : ''}} {{questionHistory[listIndex] ? (mode !== 'simulate' || (mode === 'simulate' && showResultsFlag)) ? (questionHistory[listIndex].correct ? 'correct' : 'wrong') : 'answered' : ''}}" hover-class="question-item-hover" hover-stay-time="100" hover-start-time="20" bindtap="selectQuestion" data-index="{{listIndex}}">
+            <text class="question-number">{{listIndex + 1}}</text>
+          </view>
+        </block>
+        <view wx:if="{{isListLoading}}" class="loading-more">
+          <text>加载中...</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<scroll-view class="scrollarea" scroll-y enable-flex type="list" enhanced show-scrollbar="{{false}}">
+  <view class="container" style="{{customStyle}}">
+    <view wx:if="{{question}}">
+      <view class="question-header">
+        <view class="question_type {{question.questionTypeClass}}">
+          <text>{{question.question_type}}</text>
+        </view>
+        <view class="icon-button" bindtap="addFavorite">
+          <image class="favorite-icon" src="{{question.questionFavorite ? '/assets/icons/favorite-1.svg' : '/assets/icons/favorite-0.svg'}}" mode="widthFix" />
+          <text class="favorite-text">{{question.questionFavorite ? '取消收藏' : '加入收藏'}}</text>
+        </view>
+      </view>
+      <view class="touch-container" bindtouchstart="handleTouchStart" bindtouchmove="handleTouchMove" bindtouchend="handleTouchEnd">
+        <view class="question_content">
+          <text user-select="true" class="question_text">{{question.question_text}}</text>
+          <image wx:if="{{question.question_img}}" src="{{question.question_img}}" mode="widthFix" class="question_image" bindtap="previewImage" lazy-load="true" />
+        </view>
+        <view class="options" wx:if="{{!isProcessing}}">
+          <!-- wx:if="{{!isProcessing}}" 用于强制刷新checkbox-group、radio-group的渲染 -->
+          <checkbox-group bindchange="checkboxChange" wx:if="{{question.question_type === '多选题'}}" disabled="{{isAnswerSubmitted}}">
+            <block wx:for="{{question.options}}" wx:key="value">
+              <label class="option-item">
+                <view class="custom-checkbox {{item.checked ? 'checked' : ''}} {{item.disabled ? 'disabled' : ''}}">
+                  <text class="checkbox-value">{{item.displayValue}}</text>
+                </view>
+                <checkbox value="{{item.value}}" checked="{{item.checked || false}}" disabled="{{item.disabled || false}}" style="display: none;"></checkbox>
+                <block wx:if="{{item.isImage}}">
+                  <image src="{{item.content}}" mode="widthFix" class="option-image" lazy-load="true" />
+                </block>
+                <block wx:else>
+                  <text class="option-text {{item.isCorrect ? 'correct-answer' : item.isWrong ? 'wrong-answer' : ''}}">{{item.content}}
+                  </text>
+                </block>
+              </label>
+            </block>
+          </checkbox-group>
+
+          <radio-group bindchange="radioChange" wx:if="{{question.question_type !== '多选题'}}" disabled="{{isAnswerSubmitted}}">
+            <block wx:for="{{question.options}}" wx:key="value">
+              <label class="option-item">
+                <view class="custom-radio {{item.checked ? 'checked' : ''}} {{item.disabled ? 'disabled' : ''}}">
+                  <text class="radio-value">{{item.displayValue}}</text>
+                </view>
+                <radio value="{{item.value}}" checked="{{item.checked || false}}" disabled="{{item.disabled || false}}" style="display: none;"></radio>
+                <block wx:if="{{item.isImage}}">
+                  <image src="{{item.content}}" mode="widthFix" class="option-image" lazy-load="true" />
+                </block>
+                <block wx:else>
+                  <text class="option-text {{item.isCorrect ? 'correct-answer' : item.isWrong ? 'wrong-answer' : ''}}">{{item.content}}
+                  </text>
+                </block>
+              </label>
+            </block>
+          </radio-group>
+        </view>
+      </view>
+    </view>
+    <view class="actions">
+      <button bindtap="submitAnswer" disabled="{{isLoading}}" wx:if="{{!result}}">提交</button>
+      <button bindtap="nextQuestion" disabled="{{isLoading || currentIndex === questionIds.length-1}}" wx:if="{{result && mode !== 'review'}}">下一题</button>
+      <button bindtap="goBack" wx:if="{{result && mode === 'review'}}">返回</button>
+    </view>
+    <view class="result" wx:if="{{question && result && (mode !== 'simulate' || showResultsFlag)}}">
+      <!-- 答题结果 -->
+      <view class="result_section">
+        <view class="section_title">
+          <text class="header-text {{result.correct ? 'correct' : 'incorrect'}}">{{result.correct ? '回答正确 ✓' : '回答错误 ✗'}}</text>
+        </view>
+        <view class="section_content {{result.correct ? 'correct' : 'incorrect'}}">
+          <view class="answer-grid">
+            <view class="grid-item">
+              <text class="grid-label">提交答案</text>
+              <text class="grid-value">{{question.submitAnswerDisplay || '未作答'}}</text>
+            </view>
+            <view class="grid-item">
+              <text class="grid-label">正确答案</text>
+              <text class="grid-value">{{question.correctAnswerDisplay}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- 答题解析 -->
+      <view class="result_section">
+        <view class="section_header">
+          <view class="section_title">
+            <text class="header-text">答题解析</text>
+          </view>
+          <view class="icon-button" bindtap="askAI" style="{{isLoading ? 'opacity: 0.4; pointer-events: none;' : ''}}">
+            <image class="ai-icon" src="/assets/icons/ai.svg" mode="widthFix" />
+            <text class="ai-text" wx:if="{{!isLoading}}">询问AI</text>
+            <text class="ai-text" wx:if="{{isLoading}}">思考中...</text>
+          </view>
+        </view>
+        <text user-select="true" class="section_content">{{result.basis || '暂无解析'}}</text>
+      </view>
+    </view>
+  </view>
+</scroll-view>

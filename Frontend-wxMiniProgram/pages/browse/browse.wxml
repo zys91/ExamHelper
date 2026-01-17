@@ -1,0 +1,93 @@
+<!-- 搜索模式头部 -->
+<view wx:if="{{mode === 'search'}}" class="search-header">
+  <view class="search-box">
+    <image src="/assets/icons/search.svg" class="search-icon" />
+    <input class="search-input" placeholder="输入题目关键词" placeholder-class="placeholder-text" value="{{query}}" bindinput="onInput" confirm-type="search" bindconfirm="search" />
+    <picker class="type-picker" mode="selector" range="{{searchTypes}}" range-key="name" value="{{searchTypeIndex}}" bindchange="changeSearchType">
+      <view class="picker-text">{{searchTypes[searchTypeIndex].name}}</view>
+    </picker>
+    <button class="search-btn" bindtap="search">搜</button>
+  </view>
+</view>
+
+<!-- 浏览模式头部 -->
+<view wx:if="{{mode === 'browse'}}" class="filter-header">
+  <picker class="filter-item" mode="selector" range="{{typeOptions}}" range-key="name" value="{{typeIndex}}" bindchange="changeType">
+    <view class="picker-text">{{typeOptions[typeIndex].name}}</view>
+  </picker>
+  <picker class="filter-item" mode="selector" range="{{difficultyOptions}}" range-key="name" value="{{difficultyIndex}}" bindchange="changeDifficulty">
+    <view class="picker-text">{{difficultyOptions[difficultyIndex].name}}</view>
+  </picker>
+  <picker class="filter-item" mode="selector" range="{{sortOptions}}" range-key="name" value="{{sortIndex}}" bindchange="changeSort">
+    <view class="picker-text">{{sortOptions[sortIndex].name}}</view>
+  </picker>
+</view>
+
+<!-- 题目列表 -->
+<scroll-view class="question-list" scroll-y enable-flex enhanced show-scrollbar="{{false}}" bindscrolltolower="{{mode === 'browse' ? 'loadMore' : ''}}">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading || searching}}" class="loading-tip">
+    <text>{{mode === 'search' ? '搜索中...' : '加载中...'}}</text>
+  </view>
+
+  <!-- 搜索结果统计 -->
+  <view wx:if="{{mode === 'search' && questions.length > 0}}" class="result-count">
+    共找到 {{questions.length}} 条结果
+  </view>
+
+  <!-- 题目列表 -->
+  <block wx:for="{{questions}}" wx:key="question_id">
+    <view class="question-card">
+      <view class="question-content" bindtap="goToQuestionPage" data-id="{{item.question_id}}">
+        <view class="question-header">
+          <text class="question-id">#{{item.question_id}}</text>
+          <view class="question-type {{item.question_type_class}}">
+            <text>{{item.question_type}}</text>
+          </view>
+          <view wx:if="{{mode === 'browse'}}" class="difficulty">
+            <text>难度: {{item.difficulty || 0}}%</text>
+          </view>
+        </view>
+        <text class="question-text" user-select>{{item.question_text}}</text>
+
+        <!-- 选项列表 -->
+        <view wx:if="{{item.options && item.options.length > 0}}" class="options-container">
+          <view wx:for="{{item.options}}" wx:for-item="option" wx:key="idx" class="option-item">
+            <text class="option-label">{{option.label}}.</text>
+            <text class="option-text">{{option.value}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 答案和解析 -->
+      <view class="answer-section" wx:if="{{item.showAnswer}}">
+        <view class="answer-header" bindtap="toggleAnswer" data-index="{{index}}">
+          <text>隐藏答案与解析</text>
+        </view>
+        <view class="answer-content">
+          <view class="correct-answer">
+            <text>正确答案: {{item.answer}}</text>
+          </view>
+          <view class="answer-basis">
+            <text>解析: {{item.basis || '暂无解析'}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="answer-section" wx:else>
+        <view class="answer-header" bindtap="toggleAnswer" data-index="{{index}}">
+          <text>查看答案与解析</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 无更多数据提示 -->
+  <view wx:if="{{mode === 'browse' && !hasMore && !isLoading && questions.length > 0}}" class="no-more-tip">
+    <text>没有更多题目了</text>
+  </view>
+
+  <!-- 空状态提示 -->
+  <view wx:if="{{questions.length === 0 && !isLoading && !searching}}" class="empty-tip">
+    <text>{{mode === 'search' ? '暂无搜索结果' : '暂无题目数据'}}</text>
+  </view>
+</scroll-view>

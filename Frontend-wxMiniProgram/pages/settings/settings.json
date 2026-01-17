@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "component-square": "/components/square/square",
+    "component-upload": "/components/upload/upload"
+  }
+}

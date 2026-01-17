@@ -1,0 +1,28 @@
+{
+  "light": {
+    "navBgColor": "#f6f6f6",
+    "navTxtStyle": "black",
+    "bgColor": "#ffffff",
+    "bgTxtStyle": "light",
+    "bgColorTop": "#eeeeee",
+    "bgColorBottom": "#efefef",
+    "primaryColor": "#398feb",
+    "textColor": "#333",
+    "cardBg": "#ffffff",
+    "shadowColor": "rgba(0, 0, 0, 0.1)",
+    "borderColor": "#ddd"
+  },
+  "dark": {
+    "navBgColor": "#191919",
+    "navTxtStyle": "white",
+    "bgColor": "#1f1f1f",
+    "bgTxtStyle": "dark",
+    "bgColorTop": "#191919",
+    "bgColorBottom": "#1f1f1f",
+    "primaryColor": "#3a7bd5",
+    "textColor": "#e0e0e0",
+    "cardBg": "#2a2a2a",
+    "shadowColor": "rgba(255, 255, 255, 0.1)",
+    "borderColor": "#444"
+  }
+}

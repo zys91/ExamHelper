@@ -1,0 +1,64 @@
+<scroll-view class="home-container" scroll-y enable-flex enhanced show-scrollbar="{{false}}">
+  <!-- 顶部当前题库卡片 -->
+  <view class="quiz-card">
+    <view class="quiz-header">
+      <text class="quiz-title">当前题库</text>
+      <view class="quiz-actions">
+        <image src="/assets/icons/settings.svg" bindtap="navigateToSettings" class="icon" />
+        <image src="/assets/icons/cloud.svg" bindtap="updateRecord" class="icon" />
+      </view>
+    </view>
+    <view class="quiz-name" bindtap="navigateToSettings">{{bankName}}</view>
+  </view>
+
+  <!-- 功能按钮网格 -->
+  <view class="function-grid">
+    <view class="function-card" bindtap="sequentialQuiz" hover-class="card-hover">
+      <image src="/assets/icons/sequence.svg" class="card-icon" />
+      <text class="card-title">顺序刷题</text>
+      <text class="card-desc">从头开始系统学习</text>
+    </view>
+
+    <view class="function-card" bindtap="randomQuiz" hover-class="card-hover">
+      <image src="/assets/icons/random.svg" class="card-icon" />
+      <text class="card-title">随机刷题</text>
+      <text class="card-desc">打乱顺序巩固记忆</text>
+    </view>
+
+    <view class="function-card" bindtap="wrongQuestionQuiz" hover-class="card-hover">
+      <image src="/assets/icons/wrong.svg" class="card-icon" />
+      <text class="card-title">错题训练</text>
+      <text class="card-desc">强化薄弱知识点</text>
+    </view>
+
+    <view class="function-card" bindtap="favoriteQuiz" hover-class="card-hover">
+      <image src="/assets/icons/favorite.svg" class="card-icon" />
+      <text class="card-title">收藏浏览</text>
+      <text class="card-desc">重点题目专项突破</text>
+    </view>
+
+    <view class="function-card" bindtap="highFrequencyQuiz" hover-class="card-hover">
+      <image src="/assets/icons/high-frequency.svg" class="card-icon" />
+      <text class="card-title">高频易错</text>
+      <text class="card-desc">攻克全网高频错题</text>
+    </view>
+
+    <view class="function-card" bindtap="simulateQuiz" hover-class="card-hover">
+      <image src="/assets/icons/exam.svg" class="card-icon" />
+      <text class="card-title">模拟考试</text>
+      <text class="card-desc">真实环境限时测试</text>
+    </view>
+
+    <view class="function-card" bindtap="searchPage" hover-class="card-hover">
+      <image src="/assets/icons/search.svg" class="card-icon" />
+      <text class="card-title">快速搜题</text>
+      <text class="card-desc">精准定位题目内容</text>
+    </view>
+
+    <view class="function-card" bindtap="browseBank" hover-class="card-hover">
+      <image src="/assets/icons/browse.svg" class="card-icon" />
+      <text class="card-title">题库浏览</text>
+      <text class="card-desc">快速查阅所有题目</text>
+    </view>
+  </view>
+</scroll-view>

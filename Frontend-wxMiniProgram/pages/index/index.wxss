@@ -1,0 +1,177 @@
+/* 基础容器样式 */
+.home-container {
+  height: 100vh;
+  padding: 30rpx;
+  box-sizing: border-box;
+  background:
+    /* 主背景色 */
+    radial-gradient(ellipse at 20% 20%, rgba(106, 17, 203, 0.05) 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 80%, rgba(37, 117, 252, 0.05) 0%, transparent 40%),
+    /* 微妙的十字线网格 */
+    linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+    /* 基础渐变 */
+    linear-gradient(135deg, #fafaff 0%, #d7dffd 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    40rpx 40rpx,
+    40rpx 40rpx;
+}
+
+/* 当前题库卡片 */
+.quiz-card {
+  background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  color: white;
+  box-shadow: 0 10rpx 30rpx rgba(37, 117, 252, 0.2);
+  margin-bottom: 40rpx;
+}
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.quiz-title {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+.quiz-actions .icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-left: 20rpx;
+}
+
+.quiz-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  line-height: 1.4;
+  max-width: 90%;
+  /* 限制最大宽度 */
+  display: -webkit-box;
+  /* 多行截断 */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* 显示2行后截断 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-all;
+  /* 强制英文/数字换行 */
+  line-height: 1.4;
+  /* 紧凑行距 */
+  padding: 0;
+  /* 防止边缘溢出 */
+}
+
+/* 功能按钮网格 */
+.function-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300rpx, 1fr));
+  gap: 30rpx;
+}
+
+.function-card {
+  background: linear-gradient(205deg, #f0ffc6 0%, #fcff68 100%);
+  border-radius: 20rpx;
+  padding: 32rpx 24rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  min-height: 160rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-hover {
+  transform: translateY(-6rpx);
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.15);
+}
+
+.card-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.card-desc {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
+
+/* 为不同功能卡片添加不同颜色 */
+.function-card:nth-child(1) {
+  border-top: 6rpx solid #6a11cb;
+}
+
+.function-card:nth-child(2) {
+  border-top: 6rpx solid #2575fc;
+}
+
+.function-card:nth-child(3) {
+  border-top: 6rpx solid #ff5e62;
+}
+
+.function-card:nth-child(4) {
+  border-top: 6rpx solid #ff9966;
+}
+
+.function-card:nth-child(5) {
+  border-top: 6rpx solid #ff6b6b;
+}
+
+.function-card:nth-child(6) {
+  border-top: 6rpx solid #00b09b;
+}
+
+.function-card:nth-child(7) {
+  border-top: 6rpx solid #8e2de2;
+}
+
+.function-card:nth-child(8) {
+  border-top: 6rpx solid #48dbfb;
+}
+
+/** 深色模式适配 **/
+@media (prefers-color-scheme: dark) {
+  .home-container {
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(106, 17, 203, 0.08) 0%, transparent 40%),
+      radial-gradient(ellipse at 80% 80%, rgba(37, 117, 252, 0.08) 0%, transparent 40%),
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(135deg, #1a1b2f 0%, #121420 100%) !important;
+  }
+
+  /* 卡片样式适配 */
+  .quiz-card {
+    background: linear-gradient(135deg, #2a0b5e 0%, #0d2b6b 100%) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .function-card {
+    background: linear-gradient(205deg, #2a2d45 0%, #1e2030 100%) !important;
+  }
+
+  .card-title {
+    color: #f0f2ff !important;
+  }
+
+  .card-desc {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+}
